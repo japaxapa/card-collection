@@ -1,109 +1,151 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# Card Collection
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+A card collection management application built with Next.js, TypeScript, and Supabase. The repository contains an initial application shell with Supabase authentication, an album listing page, and a typed database model for albums, cards, categories, and user-owned cards.
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+The project is at an early implementation stage: the database types describe a broader card-collection domain than the current UI exposes. The main implemented collection screen currently lists albums; card browsing and collection-management workflows were not identified in the routes reviewed.
 
-## Features
+## Features Implemented
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+### Authentication
 
-## Demo
+- Supabase authentication configured with `@supabase/ssr`.
+- Sign-in and sign-up routes.
+- Server-side authentication state displayed in the navigation.
+- Sign-out action.
+- Email OTP confirmation route.
+- Request proxy that refreshes the Supabase session and redirects unauthenticated users away from protected routes.
+- Authentication checks are skipped when the required Supabase environment variables are missing.
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
+### Albums
 
-## Deploy to Vercel
+- An `/albums` page retrieves album records from the Supabase `albums` table.
+- Albums are displayed with their name and description.
+- Album cards link to an album-specific URL.
+- The page currently displays a simple empty-state message when no albums are returned.
 
-Vercel deployment will guide you through creating a Supabase account and project.
+### Database model
 
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
+The generated Supabase database types describe these tables:
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
+| Table | Purpose represented by the schema |
+| --- | --- |
+| `albums` | Album metadata, including name, description, cover image URL, and creator. |
+| `cards` | Cards belonging to an album, with a name and card number. |
+| `categories` | Ordered categories associated with an album. |
+| `card_categories` | Relationship between cards and categories. |
+| `user_cards` | Cards owned by a user, including quantity and obtained date. |
 
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
+The database types also describe a `get_missing_cards` function that returns cards missing from a user's album.
 
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
+## Technology Stack
 
-## Clone and run locally
+- **Next.js** with the App Router
+- **React 19**
+- **TypeScript 5**
+- **Supabase** for authentication and database access
+- **@supabase/ssr** for cookie-based server and browser clients
+- **Tailwind CSS 3**
+- **shadcn/ui-style components** built with Radix UI
+- **Lucide React** for icons
+- **PapaParse** dependency for CSV parsing
 
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
+## Getting Started
 
-2. Create a Next.js app using the Supabase Starter template npx command
+### Requirements
 
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
+- Node.js
+- npm (the scripts below use npm)
+- A Supabase project
 
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
+### Install dependencies
 
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
+```bash
+npm install
+```
 
-3. Use `cd` to change into the app's directory
+### Configure environment variables
 
-   ```bash
-   cd with-supabase-app
-   ```
+Create a `.env.local` file in the project root:
 
-4. Rename `.env.example` to `.env.local` and update the following:
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+```
 
-  ```env
-  NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
-  ```
-  > [!NOTE]
-  > This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-  > Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-  > See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+The application expects the corresponding Supabase project to contain the database tables and authentication configuration used by the app.
 
-  Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+### Run locally
 
-5. You can now run the Next.js local development server:
+```bash
+npm run dev
+```
 
-   ```bash
-   npm run dev
-   ```
+Open [http://localhost:3000](http://localhost:3000).
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+### Production build
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+```bash
+npm run build
+npm start
+```
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+### Lint
 
-## Feedback and issues
+```bash
+npm run lint
+```
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+## Project Structure
 
-## More Supabase examples
+```text
+card-collection/
+├── app/
+│   ├── albums/
+│   │   └── page.tsx             # Album listing
+│   ├── auth/
+│   │   ├── confirm/
+│   │   │   └── route.ts         # Email OTP confirmation
+│   │   ├── error/
+│   │   │   └── page.tsx         # Authentication error screen
+│   │   ├── login/
+│   │   │   └── page.tsx         # Sign-in screen
+│   │   └── sign-up/
+│   │       └── page.tsx         # Registration screen
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx                 # Application home/navigation shell
+├── components/
+│   ├── ui/                      # Reusable UI primitives
+│   ├── auth-button.tsx
+│   ├── login-form.tsx
+│   ├── logout-button.tsx
+│   ├── sign-up-form.tsx
+│   └── theme-switcher.tsx
+├── lib/
+│   ├── supabase/
+│   │   ├── client.ts            # Browser Supabase client
+│   │   ├── proxy.ts             # Session refresh and route protection
+│   │   ├── server.ts            # Server Supabase client
+│   │   └── types/
+│   │       └── supabase.ts       # Generated database types
+│   └── utils.ts
+├── proxy.ts
+├── next.config.ts
+├── package.json
+└── tsconfig.json
+```
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+## Current Scope and Limitations
+
+- The root page is still largely a starter shell; the original starter hero and tutorial sections are commented out.
+- The albums page fetches and displays album metadata, but the album-specific destination route was not found in the reviewed application paths.
+- The album listing uses client-side state and an effect for data fetching; the code includes a TODO to move this logic into a custom hook.
+- Fetch errors are logged to the console, but the page does not display a dedicated error state.
+- The database types describe cards, categories, and user-card ownership, but corresponding user-facing screens and workflows were not identified in the routes reviewed.
+- The generated database types do not, by themselves, confirm that the corresponding schema, relationships, or RPC function are deployed in the connected Supabase project.
+- No automated test suite or test files were identified in the reviewed project paths.
+- The package manifest uses `latest` for Next.js and Supabase dependencies, which can make installs less reproducible over time.
+
+## Project Focus
+
+This repository is best described as an **early full-stack card-collection application prototype**. It demonstrates Next.js App Router structure, Supabase authentication with cookie-based sessions, browser/server database clients, and a relational data model for organizing albums and collectible cards. The current UI is still limited, so the database design is more complete than the user-facing collection functionality.
